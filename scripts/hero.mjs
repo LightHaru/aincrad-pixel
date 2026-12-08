@@ -2,95 +2,152 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 
-const cell = 128;
-const art = PNG.sync.read(readFileSync(new URL('../art/hero-side.png', import.meta.url)));
+const CELL = 64;
+const BASELINE = 54;
+const CENTER = CELL / 2;
+const footGuides = {
+  walk: [
+    [[55, 786], [200, 777]], [[306, 774], [388, 786]], [[536, 761], [594, 790]],
+    [[771, 786], [897, 777]], [[998, 769], [1072, 788]], [[1229, 760], [1287, 790]],
+  ],
+  slash: [[[117, 785], [267, 775]], [[426, 785], [576, 775]], [[774, 785], [928, 775]], [[1126, 785], [1281, 775]]],
+};
 const pngPath = new URL('../public/sprites/hero.png', import.meta.url);
 const jsonPath = new URL('../src/sprites.json', import.meta.url);
-const cut = {
-  backArm: { pivot: [256, 222], end: [305, 385], mask: [[242,207],[272,217],[283,270],[307,332],[317,382],[309,402],[288,397],[286,366],[275,334],[259,294],[246,254]] },
-  farThigh: { pivot: [265, 354], end: [258, 476], mask: [[244,331],[285,343],[287,396],[279,480],[243,499],[230,475],[240,421]] },
-  farShin: { pivot: [258, 476], end: [274, 678], mask: [[242,460],[279,466],[282,512],[276,563],[287,583],[281,601],[286,634],[282,660],[294,684],[256,697],[248,657],[237,602],[231,586],[234,564],[232,532],[239,495],[228,483]] },
-  farFoot: { pivot: [274, 678], mask: [[248,661],[281,657],[295,680],[313,695],[337,705],[347,717],[340,730],[249,734],[244,712]] },
-  nearThigh: { pivot: [220, 355], end: [191, 483], mask: [[202,327],[247,340],[250,370],[236,418],[223,463],[212,495],[176,502],[168,483],[180,461],[191,425]] },
-  nearShin: { pivot: [191, 483], end: [176, 679], mask: [[175,461],[216,470],[211,502],[194,535],[192,565],[209,575],[202,604],[193,646],[193,667],[196,688],[151,702],[153,665],[158,645],[156,627],[153,589],[151,567],[158,531],[169,504]] },
-  nearFoot: { pivot: [176, 679], mask: [[157,662],[190,661],[194,683],[201,702],[218,716],[230,731],[224,744],[151,744],[153,718]] },
-  torso: { pivot: [222, 354], mask: [[196,111],[248,116],[265,135],[269,157],[287,177],[285,216],[276,253],[280,274],[288,354],[276,362],[269,305],[249,365],[184,352],[189,298],[198,279],[196,239],[167,262],[130,267],[136,232],[151,199],[162,182],[164,149]] },
-  head: { pivot: [228, 119], mask: [[167,25],[195,9],[236,7],[258,9],[272,20],[288,49],[285,70],[275,76],[278,106],[260,118],[257,132],[213,121],[203,112],[198,109],[183,106],[172,84],[169,60]] },
-  nearArm: { pivot: [191, 163], end: [174, 378], mask: [[161,147],[181,131],[205,130],[224,142],[227,161],[215,185],[207,215],[201,233],[195,258],[192,286],[199,296],[191,337],[192,363],[196,376],[184,396],[168,403],[153,380],[156,357],[157,320],[156,286],[164,282],[164,246],[157,231],[156,203],[161,183]] },
-  sword: { pivot: [176, 378], end: [414, 575], mask: [[130,352],[139,344],[151,350],[160,361],[187,386],[208,365],[217,372],[202,387],[386,539],[416,575],[391,565],[368,551],[191,404],[175,422],[168,418],[184,394],[148,365],[136,365]] },
-};
 const palette = [
   '1c1926','302a31','40312d','513934','654936','79543a','947044','ba9454','e3c383',
   '222a3b','2c3852','394966','4c5e7b','523038','703638','91433b','b25b47',
   '3b393e','504d52','69636a','827f83','a39fa0','c4c2bd','e5e0d8',
   '67574c','8b7664','a98e78','c8b195','ebd3b4','a76458','ce9377','f0b892',
 ].map(color => [0, 2, 4].map(i => Number.parseInt(color.slice(i, i + 2), 16)));
-const step = 734 / 70;
-const toCell = ([x, y]) => [Math.round(40 + (x - 85) / step), Math.round(28 + (y - 7) / step)];
-const toArt = (x, y) => [85 + (x + 0.5 - 40) * step, 7 + (y + 0.5 - 28) * step];
 
-function inside(x, y, polygon) {
-  let result = false;
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const [ax, ay] = polygon[i], [bx, by] = polygon[j];
-    if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) result = !result;
-  }
-  return result;
-}
-
-function sample(x, y) {
-  const offset = (Math.floor(y * 2) * art.width + Math.floor(x * 2)) * 4;
-  return Array.from(art.data.subarray(offset, offset + 3));
-}
-
-function quantize(rgb) {
+function quantize(r, g, b) {
   let best = 0, error = Infinity;
   for (let i = 0; i < palette.length; i++) {
-    const [r, g, b] = palette[i];
-    const distance = (rgb[0] - r) ** 2 + (rgb[1] - g) ** 2 + (rgb[2] - b) ** 2;
+    const [pr, pg, pb] = palette[i];
+    const distance = (r - pr) ** 2 + (g - pg) ** 2 + (b - pb) ** 2;
     if (distance < error) [best, error] = [i, distance];
   }
-  return best;
+  return palette[best];
 }
 
-const names = Object.keys(cut);
-const atlas = new PNG({ width: cell * 4, height: cell * Math.ceil(names.length / 4) });
-const parts = {};
-for (const [index, name] of names.entries()) {
-  const { mask, pivot, end } = cut[name];
-  const col = index % 4 * cell, row = Math.floor(index / 4) * cell;
-  const grid = new Int8Array(cell * cell).fill(-1);
-  for (let iy = 1; iy < cell - 1; iy++) {
-    for (let ix = 1; ix < cell - 1; ix++) {
-      const [x, y] = toArt(ix, iy);
-      if (!inside(x, y, mask)) continue;
-      let rgb = sample(x, y);
-      const onSword = inside(x, y, cut.sword.mask);
-      if (onSword && name.endsWith('Thigh')) rgb = sample(name === 'farThigh' ? 263 : 219, 398);
-      if (rgb.length === 3 && Math.min(...rgb) < 237) grid[iy * cell + ix] = quantize(rgb);
-    }
+function readSheet(kind, count) {
+  const { width, height, data } = PNG.sync.read(readFileSync(new URL(`../art/hero-${kind}-sheet.png`, import.meta.url)));
+  const labels = new Int32Array(width * height);
+  for (let i = 0; i < labels.length; i++) {
+    const j = i * 4;
+    if (data[j + 3] >= 128 && Math.min(data[j], data[j + 1], data[j + 2]) < 230) labels[i] = -1;
   }
-  assert(grid.some(color => color >= 0), `${name}: layer is empty`);
-  for (let iy = 1; iy < cell - 1; iy++) {
-    for (let ix = 1; ix < cell - 1; ix++) {
-      const i = iy * cell + ix;
-      if (grid[i] < 0 && ![i - 1, i + 1, i - cell, i + cell].some(n => grid[n] >= 0)) continue;
-      atlas.data.set([...palette[Math.max(0, grid[i])], 255], ((row + iy) * atlas.width + col + ix) * 4);
+  const stack = new Int32Array(labels.length);
+  const components = [];
+  let label = 0;
+  for (let i = 0; i < labels.length; i++) {
+    if (labels[i] !== -1) continue;
+    const id = ++label;
+    const bounds = { id, left: width, right: -1, top: height, bottom: -1 };
+    let length = 1;
+    stack[0] = i;
+    labels[i] = id;
+    const visit = pos => {
+      if (labels[pos] !== -1) return;
+      labels[pos] = id;
+      stack[length++] = pos;
+    };
+    for (let cursor = 0; cursor < length; cursor++) {
+      const pixel = stack[cursor];
+      const x = pixel % width, y = Math.floor(pixel / width);
+      bounds.left = Math.min(bounds.left, x);
+      bounds.right = Math.max(bounds.right, x);
+      bounds.top = Math.min(bounds.top, y);
+      bounds.bottom = Math.max(bounds.bottom, y);
+      if (x > 0) visit(pixel - 1);
+      if (x + 1 < width) visit(pixel + 1);
+      if (y > 0) visit(pixel - width);
+      if (y + 1 < height) visit(pixel + width);
     }
+    if (length > width * height * 0.015) components.push(bounds);
   }
-  parts[name] = { x: col, y: row, pivot: toCell(pivot), end: toCell(end ?? pivot) };
+  assert.equal(components.length, count, `${kind}: expected ${count} separate character silhouettes`);
+  return { width, data, labels, components: components.sort((a, b) => a.left - b.left) };
 }
 
-const png = PNG.sync.write(atlas);
-const json = JSON.stringify({ cell, parts }, null, 2) + '\n';
+function torsoCenter(sheet, frame) {
+  const row = Math.round(frame.bottom - (frame.bottom - frame.top) * 0.58);
+  const pixels = [];
+  for (let x = frame.left; x <= frame.right; x++) {
+    if (sheet.labels[row * sheet.width + x] === frame.id) pixels.push(x);
+  }
+  assert(pixels.length > 0, 'Expected a torso on the alignment row');
+  return pixels[Math.floor(pixels.length / 2)];
+}
+
+const walkSheet = readSheet('walk', 6);
+const slashSheet = readSheet('slash', 4);
+const scale = 48 / Math.max(...walkSheet.components.map(frame => frame.bottom - frame.top + 1));
+const atlas = new PNG({ width: CELL * 6, height: CELL * 2 });
+
+function snapFoot(grid, sourceX, sourceY, origin, bottom) {
+  const aimX = CENTER + (sourceX - origin) * scale;
+  const aimY = BASELINE + (sourceY - bottom) * scale;
+  let nearest, error = Infinity;
+  for (let y = BASELINE - 8; y <= BASELINE; y++) {
+    for (let x = 1; x < CELL - 1; x++) {
+      const i = y * CELL + x;
+      if (grid[i] < 0 || grid[i + CELL] >= 0) continue;
+      const distance = (aimX - x) ** 2 + (aimY - y) ** 2;
+      if (distance < error) [nearest, error] = [{ x, y }, distance];
+    }
+  }
+  assert(nearest && error < 16, 'Foot pivot must be within four pixels of its authored sole guide');
+  return nearest;
+}
+
+function render(sheet, frame, index, row) {
+  const x = index * CELL, y = row * CELL;
+  const origin = torsoCenter(sheet, frame);
+  assert(CENTER + (frame.left - origin) * scale > 0 && CENTER + (frame.right - origin) * scale < CELL);
+  assert(BASELINE - (frame.bottom - frame.top) * scale > 0 && BASELINE < CELL);
+  const grid = new Int32Array(CELL * CELL).fill(-1);
+  for (let iy = 0; iy <= BASELINE; iy++) {
+    const sy = frame.bottom - Math.round((BASELINE - iy) / scale);
+    if (sy < frame.top) continue;
+    for (let ix = 1; ix < CELL - 1; ix++) {
+      const sx = origin + Math.round((ix - CENTER) / scale);
+      if (sx < frame.left || sx > frame.right) continue;
+      const pixel = sy * sheet.width + sx;
+      if (sheet.labels[pixel] === frame.id) grid[iy * CELL + ix] = pixel * 4;
+    }
+  }
+  for (let iy = 1; iy <= BASELINE; iy++) {
+    for (let ix = 1; ix < CELL - 1; ix++) {
+      const i = iy * CELL + ix;
+      const src = grid[i];
+      if (src < 0 && ![i - 1, i + 1, i - CELL, i + CELL].some(n => grid[n] >= 0)) continue;
+      const color = src < 0 ? palette[0] : quantize(sheet.data[src], sheet.data[src + 1], sheet.data[src + 2]);
+      atlas.data.set([...color, 255], ((y + iy) * atlas.width + x + ix) * 4);
+    }
+  }
+  const [rear, front] = footGuides[row === 0 ? 'walk' : 'slash'][index].map(([gx, gy]) =>
+    snapFoot(grid, gx * sheet.width / 1400, gy * sheet.width / 1400, origin, frame.bottom));
+  assert(rear.x < front.x, 'Rear and front pivots must mark separate boots');
+  return { x, y, pivots: { root: { x: CENTER, y: BASELINE }, rear, front } };
+}
+
+const walk = walkSheet.components.map((frame, i) => ({
+  ...render(walkSheet, frame, i, 0),
+  planted: i % 3 === 0 ? 'rear' : 'front',
+  stance: i === 0 || i >= 4 ? 0 : 1,
+}));
+const slash = slashSheet.components.map((frame, i) => render(slashSheet, frame, i, 1));
+const json = JSON.stringify({ cell: CELL, walk, slash }, null, 2) + '\n';
 if (process.argv.includes('--check')) {
   const actual = PNG.sync.read(readFileSync(pngPath));
-  assert.equal(actual.width, atlas.width, 'Hero atlas width must match the 128 px grid');
-  assert.equal(actual.height, atlas.height, 'Hero atlas height must match the 128 px grid');
+  assert.equal(actual.width, atlas.width, `Hero atlas width must match the ${CELL} px grid`);
+  assert.equal(actual.height, atlas.height, `Hero atlas height must match the ${CELL} px grid`);
   assert(actual.data.equals(atlas.data), 'Hero atlas pixels differ from source; run npm run assets');
-  assert.equal(readFileSync(jsonPath, 'utf8'), json, 'Hero rig metadata differs; run npm run assets');
-  console.log(`Hero atlas: ${names.length} layers, ${cell}×${cell} cells, ${palette.length} palette entries, binary alpha`);
+  assert.equal(readFileSync(jsonPath, 'utf8'), json, 'Hero alignment metadata differs; run npm run assets');
+  console.log(`Hero atlas: ${walk.length} walk + ${slash.length} slash, ${CELL}×${CELL} cells, ${palette.length} palette entries, binary alpha; root and boot pivots verified`);
 } else {
-  writeFileSync(pngPath, png);
+  writeFileSync(pngPath, PNG.sync.write(atlas));
   writeFileSync(jsonPath, json);
 }

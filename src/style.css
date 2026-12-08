@@ -31,9 +31,9 @@ h1 { font-size: clamp(31px, 5vw, 55px); letter-spacing: -.04em; }
 canvas { display: block; image-rendering: pixelated; }
 .stage canvas { justify-self: start; }
 .overlay { position: absolute; top: 15px; left: 15px; right: 15px; display: flex; justify-content: space-between; pointer-events: none; }
-.floor, #hits, .rig-state { padding: 7px 10px; background: #1b1d2ddd; border: 1px solid #b6a19b66; }
+.floor, #hits, .pivot-state { padding: 7px 10px; background: #1b1d2ddd; border: 1px solid #b6a19b66; }
 .floor, #hits { color: #ffe5bc; }
-.rig-state { position: absolute; left: 15px; bottom: 13px; margin: 0; font: 11px var(--mono); color: #a8f3d6; pointer-events: none; }
+.pivot-state { position: absolute; left: 15px; bottom: 13px; margin: 0; font: 11px var(--mono); color: #a8f3d6; pointer-events: none; }
 .game-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 11px; padding: 12px 15px; border-top: 1px solid #675761; }
 .objective { display: grid; gap: 3px; }
 .objective b { color: var(--amber); }
@@ -45,6 +45,9 @@ kbd { display: inline-block; padding: 1px 4px; font: 11px var(--mono); color: #e
 .study h2 { font-size: 33px; }
 .study > p:not(.eyebrow) { color: var(--muted); margin: 7px 0 12px; }
 .strip { overflow: auto; border: 1px solid var(--line); }
+.pivot-front { color: #7ef0ca; }
+.pivot-rear { color: #f4b775; }
+.pivot-root { color: #b8a1ee; }
 footer { padding: 17px 0; color: #9691a1; }
 footer span { color: var(--amber); }
 @media (pointer: coarse), (max-width: 600px) {

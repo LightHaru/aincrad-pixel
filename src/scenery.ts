@@ -1,5 +1,5 @@
 import { DUMMY, HEIGHT, WIDTH } from './arena.ts';
-import type { Point } from './gait.ts';
+import type { Point } from './walk.ts';
 
 function surface() {
   const canvas = document.createElement('canvas');
@@ -81,8 +81,8 @@ export function drawArena(ctx: CanvasRenderingContext2D) {
 export function shadow(ctx: CanvasRenderingContext2D, { x, y }: Point) {
   ctx.fillStyle = '#222d36';
   const px = Math.round(x), py = Math.round(y);
-  ctx.fillRect(px - 12, py + 1, 25, 3);
-  ctx.fillRect(px - 8, py, 17, 5);
+  ctx.fillRect(px - 9, py + 1, 19, 3);
+  ctx.fillRect(px - 6, py, 13, 5);
 }
 
 export function drawDummy(ctx: CanvasRenderingContext2D, flash: number) {
@@ -91,7 +91,7 @@ export function drawDummy(ctx: CanvasRenderingContext2D, flash: number) {
   ctx.translate(x, y);
   const rect = (color: string, x: number, y: number, w: number, h: number) => {
     ctx.fillStyle = color;
-    ctx.fillRect(x, y, w, h);
+    ctx.fillRect(Math.round(x * 0.75), Math.round(y * 0.75), Math.round(w * 0.75), Math.round(h * 0.75));
   };
   rect('#262531', -10, -4, 21, 5);
   rect('#6a544c', -8, -6, 17, 5);
@@ -112,14 +112,14 @@ export function drawDummy(ctx: CanvasRenderingContext2D, flash: number) {
 }
 
 export function drawArc(ctx: CanvasRenderingContext2D, { x, y }: Point, facing: number, progress: number) {
-  if (progress < 0.54 || progress > 0.82) return;
-  const t = (progress - 0.54) / 0.28;
+  if (progress < 0.25 || progress >= 0.75) return;
+  const t = (progress - 0.25) * 2;
   ctx.save();
-  ctx.translate(Math.round(x), Math.round(y) - 29);
+  ctx.translate(Math.round(x), Math.round(y) - 24);
   ctx.scale(facing, 1);
   for (let i = 0; i < 13; i++) {
     const theta = -1.2 + i * 0.13 + t * 0.65;
-    const r = 37 - i / 3;
+    const r = 27 - i / 4;
     ctx.fillStyle = i > 8 ? '#fff2bd' : i > 4 ? '#fac986' : '#de9066';
     ctx.fillRect(Math.round(Math.cos(theta) * r), Math.round(Math.sin(theta) * r), i > 4 ? 3 : 2, 3);
   }

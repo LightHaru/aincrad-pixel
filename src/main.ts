@@ -1,7 +1,6 @@
 import './style.css';
-import { createArena, HEIGHT, SLASH_TIME, swing, updateArena, WIDTH, DUMMY } from './arena.ts';
-import { advanceGait, createGait, FRAME_COUNT, gaitPose, STRIDE } from './gait.ts';
-import { drawHero, drawRig, image } from './hero.ts';
+import { createArena, DUMMY, HEIGHT, heroOrigin, slashFrame, SLASH_TIME, swing, updateArena, WIDTH } from './arena.ts';
+import { atlas, drawCel, drawHero, image } from './hero.ts';
 import { drawArc, drawArena, drawDummy, shadow } from './scenery.ts';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#arena')!;
@@ -9,7 +8,7 @@ const ctx = canvas.getContext('2d', { alpha: false })!;
 ctx.imageSmoothingEnabled = false;
 const stage = canvas.parentElement!;
 const hits = document.querySelector<HTMLOutputElement>('#hits')!;
-const rigState = document.querySelector<HTMLParagraphElement>('#rig-state')!;
+const pivotState = document.querySelector<HTMLParagraphElement>('#pivot-state')!;
 const debug = new URLSearchParams(location.search).has('debug');
 const arena = createArena();
 const pressed = new Set<string>();
@@ -66,37 +65,36 @@ new ResizeObserver(() => {
   canvas.style.height = `${HEIGHT * scale}px`;
 }).observe(stage);
 
-function walkStudy() {
+function frameStudy() {
   const strip = document.querySelector<HTMLCanvasElement>('#cycle')!;
   const view = strip.getContext('2d')!;
   view.imageSmoothingEnabled = false;
-  const gait = createGait({ x: 0, y: 105 });
-  view.font = '10px monospace';
-  for (let i = 0; i < FRAME_COUNT; i++) {
-    advanceGait(gait, { x: STRIDE + (i + 0.5) * STRIDE / FRAME_COUNT, y: 105 });
-    view.save();
-    view.translate(i * 128, 0);
-    view.fillStyle = i % 2 ? '#232838' : '#1c2130';
-    view.fillRect(0, 0, 128, 128);
-    view.fillStyle = '#454b57';
-    view.fillRect(8, 107, 112, 1);
-    view.fillStyle = '#edb884';
-    view.fillText(`POSE 0${i + 1}`, 11, 17);
-    view.translate(64 - Math.round(gait.position.x), 0);
-    const pose = gaitPose(gait, 1, 1);
-    drawHero(view, pose, 1);
-    drawRig(view, pose);
-    view.restore();
+  view.font = '7px monospace';
+  view.fillStyle = '#1c2130';
+  view.fillRect(0, 0, strip.width, strip.height);
+  for (const [row, frames] of [atlas.walk, atlas.slash].entries()) {
+    for (const [i, cel] of frames.entries()) {
+      const x = i * atlas.cell, y = row * atlas.cell;
+      const root = { x: x + cel.pivots.root.x, y: y + cel.pivots.root.y };
+      view.fillStyle = i % 2 ? '#232838' : '#1c2130';
+      view.fillRect(x, y, atlas.cell, atlas.cell);
+      view.fillStyle = '#454b57';
+      view.fillRect(x + 3, root.y + 1, atlas.cell - 6, 1);
+      const plant = 'planted' in cel && cel.planted !== 'rear' ? 'front' : 'rear';
+      drawCel(view, cel, root, 1, true, plant);
+      view.fillStyle = '#edb884';
+      view.fillText(`${row === 0 ? 'WALK' : 'SLASH'} 0${i + 1}`, x + 4, y + 62);
+    }
   }
 }
 
 if (debug) {
-  rigState.hidden = false;
+  pivotState.hidden = false;
   document.querySelector<HTMLElement>('#study')!.hidden = false;
   const link = document.querySelector<HTMLAnchorElement>('#view-mode')!;
   link.href = location.pathname;
   link.textContent = 'Play view ↗';
-  void image.decode().then(walkStudy);
+  void image.decode().then(frameStudy);
 }
 
 let last = performance.now(), announced = 0;
@@ -108,27 +106,28 @@ function frame(now: number) {
     x: Number(held('right')) - Number(held('left')),
     y: Number(held('down')) - Number(held('up')),
   });
-  const { gait, facing, slashTime, flash, activity } = arena;
+  const { walk, facing, slashTime, flash } = arena;
   if (arena.hits !== announced) {
     announced = arena.hits;
     hits.value = `${String(announced).padStart(2, '0')} ${announced === 1 ? 'HIT' : 'HITS'}`;
   }
   const viewX = available < WIDTH * scale
-    ? -Math.min(WIDTH * scale - available, Math.max(0, Math.round(gait.position.x * scale - available / 2)))
+    ? -Math.min(WIDTH * scale - available, Math.max(0, Math.round(walk.position.x * scale - available / 2)))
     : Math.floor((available - WIDTH * scale) / 2);
   canvas.style.transform = `translateX(${viewX}px)`;
-  const pose = gaitPose(gait, facing, activity);
+  const origin = heroOrigin(arena);
   const slash = slashTime < SLASH_TIME ? slashTime / SLASH_TIME : -1;
+  const attack = slash < 0 ? -1 : slashFrame(slashTime);
   drawArena(ctx);
-  if (gait.position.y > DUMMY.y) drawDummy(ctx, flash);
-  shadow(ctx, gait.position);
-  drawHero(ctx, pose, facing, slash);
-  drawArc(ctx, gait.position, facing, slash);
-  if (gait.position.y <= DUMMY.y) drawDummy(ctx, flash);
+  if (origin.y > DUMMY.y) drawDummy(ctx, flash);
+  shadow(ctx, origin);
+  drawHero(ctx, origin, facing, walk.distance ? walk.frame : -1, attack, debug);
+  drawArc(ctx, origin, facing, slash);
+  if (origin.y <= DUMMY.y) drawDummy(ctx, flash);
   if (debug) {
-    drawRig(ctx, pose);
-    const locked = pose.legs.map(({ planted, contact }) => planted ? `${Math.round(contact.x)},${Math.round(contact.y)}` : 'swing');
-    rigState.textContent = `Pose ${pose.frame + 1}/6  ·  Plant L ${locked[0]}  /  R ${locked[1]}`;
+    const mode = attack >= 0 ? `Slash ${attack + 1}/${atlas.slash.length}` : walk.distance ? `Walk ${walk.frame + 1}/${atlas.walk.length}` : 'Idle';
+    const plant = attack >= 0 ? arena.slashPlant : walk.plant;
+    pivotState.textContent = walk.distance || attack >= 0 ? `${mode}  ·  Plant ${plant.x},${plant.y}` : mode;
   }
   requestAnimationFrame(frame);
 }

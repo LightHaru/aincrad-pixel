@@ -11,8 +11,9 @@ npm run dev
 ```
 
 Use WASD or the arrow keys to move, and Space to slash. Touch devices show a
-direction pad and a Slash button. Open **Rig view** (or add `?debug` to the
-URL) to see planted feet, hip/knee/ankle pivots, and the six-pose walk strip.
+direction pad and a Slash button. Open **Pivot view** (or add `?debug` to the
+URL) to see the front/rear boot and ground pivots in the arena and on the
+walk and slash frame strips. A short line marks the planted boot.
 
 ## Develop
 
@@ -22,16 +23,18 @@ npm run build
 npm run preview -- --host 0.0.0.0 --port 4173
 ```
 
-The original standing reference is in `art/hero-side.png`. Run
-`npm run assets` after changing the art or mask coordinates. The offline
-script samples the image onto a 1× grid, cuts articulated parts with authored
-masks and pivots, quantizes to a 32-color palette, and writes a transparent
-atlas with 128×128 cells. Builds verify that both the atlas pixels and rig
-metadata match the generator. The 128×128 cells in Rig view are samples of
-the live paperdoll, not a separate animation.
+The generated source sheets are `art/hero-walk-sheet.png` and
+`art/hero-slash-sheet.png`. Run `npm run assets` after changing the art or sole
+guides. The offline script separates character silhouettes by connected
+component, then uses a shared scale and ground line to render six walk and
+four slash frames on a 64×64 grid. The character is about 48 pixels tall. It
+quantizes to a 32-color palette with binary alpha and stores each frame's
+front, rear and root pivots. The build validates the pivots and checks the
+committed atlas and metadata against the generator.
 
-The walk phase advances with world displacement. On landing, each foot
-gets a fixed world coordinate; a two-bone solve connects its ankle to the
-moving hip. Six poses control body sway while the legs solve continuously
-between them. The renderer uses integer canvas scaling (and a cropped
-camera on small screens) to preserve the original pixels.
+Walk frames advance with world displacement. The active boot stays on the
+same world coordinate until the next stance, without stretching or bending
+the generated pose. During a slash, the rear boot stays anchored for all
+four frames. Left-facing sprites mirror the art and its pivots together.
+The renderer uses integer canvas scaling (and a cropped camera on small
+screens) to preserve the original pixels.
