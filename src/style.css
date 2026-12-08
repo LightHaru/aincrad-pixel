@@ -45,8 +45,11 @@ kbd { display: inline-block; padding: 1px 4px; font: 11px var(--mono); color: #e
 .study h2 { font-size: 33px; }
 .study > p:not(.eyebrow) { color: var(--muted); margin: 7px 0 12px; }
 .strip { overflow: auto; border: 1px solid var(--line); }
-.pivot-front { color: #7ef0ca; }
-.pivot-rear { color: #f4b775; }
+.pivot-left-foot { color: #f4b775; }
+.pivot-right-foot { color: #7ef0ca; }
+.pivot-left-hand { color: #f887bd; }
+.pivot-right-hand { color: #79baff; }
+.pivot-grip { color: #f5db70; }
 .pivot-root { color: #b8a1ee; }
 footer { padding: 17px 0; color: #9691a1; }
 footer span { color: var(--amber); }

@@ -115,7 +115,7 @@ export function drawArc(ctx: CanvasRenderingContext2D, { x, y }: Point, facing: 
   if (progress < 0.25 || progress >= 0.75) return;
   const t = (progress - 0.25) * 2;
   ctx.save();
-  ctx.translate(Math.round(x), Math.round(y) - 24);
+  ctx.translate(Math.round(x), Math.round(y));
   ctx.scale(facing, 1);
   for (let i = 0; i < 13; i++) {
     const theta = -1.2 + i * 0.13 + t * 0.65;

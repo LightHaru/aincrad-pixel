@@ -1,7 +1,8 @@
 import './style.css';
-import { createArena, DUMMY, HEIGHT, heroOrigin, slashFrame, SLASH_TIME, swing, updateArena, WIDTH } from './arena.ts';
+import { createArena, DUMMY, HEIGHT, heroOrigin, slashFrame, SLASH_TIME, swordOrigin, swing, updateArena, WIDTH } from './arena.ts';
 import { atlas, drawCel, drawHero, image } from './hero.ts';
 import { drawArc, drawArena, drawDummy, shadow } from './scenery.ts';
+import { mirror, walkSequence, type Facing } from './walk.ts';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#arena')!;
 const ctx = canvas.getContext('2d', { alpha: false })!;
@@ -72,7 +73,9 @@ function frameStudy() {
   view.font = '7px monospace';
   view.fillStyle = '#1c2130';
   view.fillRect(0, 0, strip.width, strip.height);
-  for (const [row, frames] of [atlas.walk, atlas.slash].entries()) {
+  const directions: Facing[] = ['right', 'left', 'down', 'up', 'right'];
+  for (const [row, direction] of directions.entries()) {
+    const frames = row === 4 ? atlas.slash : walkSequence(direction).frames;
     for (const [i, cel] of frames.entries()) {
       const x = i * atlas.cell, y = row * atlas.cell;
       const root = { x: x + cel.pivots.root.x, y: y + cel.pivots.root.y };
@@ -80,10 +83,10 @@ function frameStudy() {
       view.fillRect(x, y, atlas.cell, atlas.cell);
       view.fillStyle = '#454b57';
       view.fillRect(x + 3, root.y + 1, atlas.cell - 6, 1);
-      const plant = 'planted' in cel && cel.planted !== 'rear' ? 'front' : 'rear';
-      drawCel(view, cel, root, 1, true, plant);
+      const plant = 'planted' in cel && cel.planted !== 'leftFoot' ? 'rightFoot' : 'leftFoot';
+      drawCel(view, cel, root, direction, true, plant);
       view.fillStyle = '#edb884';
-      view.fillText(`${row === 0 ? 'WALK' : 'SLASH'} 0${i + 1}`, x + 4, y + 62);
+      view.fillText(`${row === 4 ? 'SLASH' : direction.toUpperCase()} 0${i + 1}`, x + 4, y + 78);
     }
   }
 }
@@ -106,7 +109,7 @@ function frame(now: number) {
     x: Number(held('right')) - Number(held('left')),
     y: Number(held('down')) - Number(held('up')),
   });
-  const { walk, facing, slashTime, flash } = arena;
+  const { walk, walking, horizontal, slashTime, flash } = arena;
   if (arena.hits !== announced) {
     announced = arena.hits;
     hits.value = `${String(announced).padStart(2, '0')} ${announced === 1 ? 'HIT' : 'HITS'}`;
@@ -121,13 +124,14 @@ function frame(now: number) {
   drawArena(ctx);
   if (origin.y > DUMMY.y) drawDummy(ctx, flash);
   shadow(ctx, origin);
-  drawHero(ctx, origin, facing, walk.distance ? walk.frame : -1, attack, debug);
-  drawArc(ctx, origin, facing, slash);
+  drawHero(ctx, origin, attack < 0 ? walk.facing : horizontal, walking ? walk.frame : -1, attack, debug);
+  if (attack >= 0) drawArc(ctx, swordOrigin(arena, attack), mirror(horizontal), slash);
   if (origin.y <= DUMMY.y) drawDummy(ctx, flash);
   if (debug) {
-    const mode = attack >= 0 ? `Slash ${attack + 1}/${atlas.slash.length}` : walk.distance ? `Walk ${walk.frame + 1}/${atlas.walk.length}` : 'Idle';
+    const mode = attack >= 0 ? `Slash ${horizontal} ${attack + 1}/${atlas.slash.length}`
+      : walking ? `Walk ${walk.facing} ${walk.frame + 1}/${walkSequence(walk.facing).frames.length}` : `Idle ${walk.facing}`;
     const plant = attack >= 0 ? arena.slashPlant : walk.plant;
-    pivotState.textContent = walk.distance || attack >= 0 ? `${mode}  ·  Plant ${plant.x},${plant.y}` : mode;
+    pivotState.textContent = walking || attack >= 0 ? `${mode}  ·  Plant ${plant.x},${plant.y}` : mode;
   }
   requestAnimationFrame(frame);
 }

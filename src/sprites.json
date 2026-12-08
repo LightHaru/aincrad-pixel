@@ -1,199 +1,732 @@
 {
-  "cell": 64,
-  "walk": [
-    {
-      "x": 0,
-      "y": 0,
-      "pivots": {
-        "root": {
-          "x": 32,
-          "y": 54
+  "cell": 80,
+  "sourcePitch": 6.225,
+  "walk": {
+    "side": {
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 36,
+              "y": 68
+            },
+            "rightFoot": {
+              "x": 46,
+              "y": 68
+            },
+            "leftHand": {
+              "x": 35,
+              "y": 53
+            },
+            "rightHand": {
+              "x": 48,
+              "y": 53
+            },
+            "grip": {
+              "x": 36,
+              "y": 54
+            }
+          },
+          "planted": "leftFoot"
         },
-        "rear": {
-          "x": 27,
-          "y": 54
+        {
+          "x": 80,
+          "y": 0,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 34,
+              "y": 66
+            },
+            "rightFoot": {
+              "x": 40,
+              "y": 69
+            },
+            "leftHand": {
+              "x": 36,
+              "y": 53
+            },
+            "rightHand": {
+              "x": 47,
+              "y": 52
+            },
+            "grip": {
+              "x": 38,
+              "y": 54
+            }
+          },
+          "planted": "rightFoot"
         },
-        "front": {
-          "x": 38,
-          "y": 53
+        {
+          "x": 160,
+          "y": 0,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 38,
+              "y": 68
+            },
+            "rightFoot": {
+              "x": 42,
+              "y": 68
+            },
+            "leftHand": {
+              "x": 37,
+              "y": 53
+            },
+            "rightHand": {
+              "x": 47,
+              "y": 51
+            },
+            "grip": {
+              "x": 39,
+              "y": 54
+            }
+          },
+          "planted": "rightFoot"
+        },
+        {
+          "x": 240,
+          "y": 0,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 33,
+              "y": 67
+            },
+            "rightFoot": {
+              "x": 43,
+              "y": 68
+            },
+            "leftHand": {
+              "x": 35,
+              "y": 53
+            },
+            "rightHand": {
+              "x": 47,
+              "y": 52
+            },
+            "grip": {
+              "x": 36,
+              "y": 54
+            }
+          },
+          "planted": "leftFoot"
+        },
+        {
+          "x": 320,
+          "y": 0,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 37,
+              "y": 68
+            },
+            "rightFoot": {
+              "x": 42,
+              "y": 68
+            },
+            "leftHand": {
+              "x": 36,
+              "y": 53
+            },
+            "rightHand": {
+              "x": 47,
+              "y": 52
+            },
+            "grip": {
+              "x": 38,
+              "y": 54
+            }
+          },
+          "planted": "rightFoot"
+        },
+        {
+          "x": 400,
+          "y": 0,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 40,
+              "y": 68
+            },
+            "rightFoot": {
+              "x": 44,
+              "y": 68
+            },
+            "leftHand": {
+              "x": 37,
+              "y": 53
+            },
+            "rightHand": {
+              "x": 47,
+              "y": 52
+            },
+            "grip": {
+              "x": 39,
+              "y": 54
+            }
+          },
+          "planted": "rightFoot"
         }
-      },
-      "planted": "rear",
-      "stance": 0
+      ],
+      "idle": 2
     },
-    {
-      "x": 64,
-      "y": 0,
-      "pivots": {
-        "root": {
-          "x": 32,
-          "y": 54
+    "down": {
+      "frames": [
+        {
+          "x": 0,
+          "y": 80,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 39,
+              "y": 67
+            },
+            "rightFoot": {
+              "x": 42,
+              "y": 68
+            },
+            "leftHand": {
+              "x": 32,
+              "y": 53
+            },
+            "rightHand": {
+              "x": 48,
+              "y": 53
+            },
+            "grip": {
+              "x": 32,
+              "y": 54
+            }
+          },
+          "planted": "rightFoot"
         },
-        "rear": {
-          "x": 28,
-          "y": 53
+        {
+          "x": 80,
+          "y": 80,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 37,
+              "y": 68
+            },
+            "rightFoot": {
+              "x": 43,
+              "y": 67
+            },
+            "leftHand": {
+              "x": 32,
+              "y": 53
+            },
+            "rightHand": {
+              "x": 48,
+              "y": 53
+            },
+            "grip": {
+              "x": 32,
+              "y": 54
+            }
+          },
+          "planted": "leftFoot"
         },
-        "front": {
-          "x": 34,
-          "y": 53
+        {
+          "x": 160,
+          "y": 80,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 37,
+              "y": 68
+            },
+            "rightFoot": {
+              "x": 42,
+              "y": 67
+            },
+            "leftHand": {
+              "x": 32,
+              "y": 53
+            },
+            "rightHand": {
+              "x": 48,
+              "y": 53
+            },
+            "grip": {
+              "x": 32,
+              "y": 53
+            }
+          },
+          "planted": "leftFoot"
+        },
+        {
+          "x": 240,
+          "y": 80,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 37,
+              "y": 66
+            },
+            "rightFoot": {
+              "x": 39,
+              "y": 68
+            },
+            "leftHand": {
+              "x": 32,
+              "y": 53
+            },
+            "rightHand": {
+              "x": 48,
+              "y": 53
+            },
+            "grip": {
+              "x": 31,
+              "y": 54
+            }
+          },
+          "planted": "rightFoot"
+        },
+        {
+          "x": 320,
+          "y": 80,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 37,
+              "y": 68
+            },
+            "rightFoot": {
+              "x": 42,
+              "y": 67
+            },
+            "leftHand": {
+              "x": 31,
+              "y": 53
+            },
+            "rightHand": {
+              "x": 48,
+              "y": 53
+            },
+            "grip": {
+              "x": 31,
+              "y": 54
+            }
+          },
+          "planted": "leftFoot"
+        },
+        {
+          "x": 400,
+          "y": 80,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 39,
+              "y": 68
+            },
+            "rightFoot": {
+              "x": 43,
+              "y": 67
+            },
+            "leftHand": {
+              "x": 32,
+              "y": 53
+            },
+            "rightHand": {
+              "x": 48,
+              "y": 53
+            },
+            "grip": {
+              "x": 32,
+              "y": 54
+            }
+          },
+          "planted": "leftFoot"
         }
-      },
-      "planted": "front",
-      "stance": 1
+      ],
+      "idle": 2
     },
-    {
-      "x": 128,
-      "y": 0,
-      "pivots": {
-        "root": {
-          "x": 32,
-          "y": 54
+    "up": {
+      "frames": [
+        {
+          "x": 0,
+          "y": 160,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 36,
+              "y": 65
+            },
+            "rightFoot": {
+              "x": 40,
+              "y": 68
+            },
+            "leftHand": {
+              "x": 32,
+              "y": 52
+            },
+            "rightHand": {
+              "x": 47,
+              "y": 52
+            },
+            "grip": {
+              "x": 48,
+              "y": 53
+            }
+          },
+          "planted": "rightFoot"
         },
-        "rear": {
-          "x": 28,
-          "y": 51
+        {
+          "x": 80,
+          "y": 160,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 36,
+              "y": 68
+            },
+            "rightFoot": {
+              "x": 43,
+              "y": 67
+            },
+            "leftHand": {
+              "x": 31,
+              "y": 52
+            },
+            "rightHand": {
+              "x": 47,
+              "y": 52
+            },
+            "grip": {
+              "x": 47,
+              "y": 53
+            }
+          },
+          "planted": "leftFoot"
         },
-        "front": {
-          "x": 33,
-          "y": 53
+        {
+          "x": 160,
+          "y": 160,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 36,
+              "y": 68
+            },
+            "rightFoot": {
+              "x": 43,
+              "y": 68
+            },
+            "leftHand": {
+              "x": 32,
+              "y": 52
+            },
+            "rightHand": {
+              "x": 48,
+              "y": 52
+            },
+            "grip": {
+              "x": 48,
+              "y": 53
+            }
+          },
+          "planted": "leftFoot"
+        },
+        {
+          "x": 240,
+          "y": 160,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 36,
+              "y": 66
+            },
+            "rightFoot": {
+              "x": 42,
+              "y": 68
+            },
+            "leftHand": {
+              "x": 33,
+              "y": 52
+            },
+            "rightHand": {
+              "x": 48,
+              "y": 52
+            },
+            "grip": {
+              "x": 49,
+              "y": 53
+            }
+          },
+          "planted": "rightFoot"
+        },
+        {
+          "x": 320,
+          "y": 160,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 37,
+              "y": 68
+            },
+            "rightFoot": {
+              "x": 43,
+              "y": 67
+            },
+            "leftHand": {
+              "x": 33,
+              "y": 52
+            },
+            "rightHand": {
+              "x": 48,
+              "y": 52
+            },
+            "grip": {
+              "x": 48,
+              "y": 53
+            }
+          },
+          "planted": "leftFoot"
+        },
+        {
+          "x": 400,
+          "y": 160,
+          "pivots": {
+            "root": {
+              "x": 40,
+              "y": 69
+            },
+            "leftFoot": {
+              "x": 38,
+              "y": 68
+            },
+            "rightFoot": {
+              "x": 44,
+              "y": 67
+            },
+            "leftHand": {
+              "x": 33,
+              "y": 52
+            },
+            "rightHand": {
+              "x": 49,
+              "y": 52
+            },
+            "grip": {
+              "x": 49,
+              "y": 55
+            }
+          },
+          "planted": "leftFoot"
         }
-      },
-      "planted": "front",
-      "stance": 1
-    },
-    {
-      "x": 192,
-      "y": 0,
-      "pivots": {
-        "root": {
-          "x": 32,
-          "y": 54
-        },
-        "rear": {
-          "x": 28,
-          "y": 53
-        },
-        "front": {
-          "x": 38,
-          "y": 53
-        }
-      },
-      "planted": "rear",
-      "stance": 1
-    },
-    {
-      "x": 256,
-      "y": 0,
-      "pivots": {
-        "root": {
-          "x": 32,
-          "y": 54
-        },
-        "rear": {
-          "x": 28,
-          "y": 52
-        },
-        "front": {
-          "x": 34,
-          "y": 54
-        }
-      },
-      "planted": "front",
-      "stance": 0
-    },
-    {
-      "x": 320,
-      "y": 0,
-      "pivots": {
-        "root": {
-          "x": 32,
-          "y": 54
-        },
-        "rear": {
-          "x": 29,
-          "y": 52
-        },
-        "front": {
-          "x": 34,
-          "y": 54
-        }
-      },
-      "planted": "front",
-      "stance": 0
+      ],
+      "idle": 2
     }
-  ],
+  },
   "slash": [
     {
       "x": 0,
-      "y": 64,
+      "y": 240,
       "pivots": {
         "root": {
-          "x": 32,
-          "y": 54
+          "x": 40,
+          "y": 69
         },
-        "rear": {
+        "leftFoot": {
           "x": 25,
-          "y": 54
+          "y": 69
         },
-        "front": {
+        "rightFoot": {
+          "x": 46,
+          "y": 69
+        },
+        "leftHand": {
+          "x": 30,
+          "y": 39
+        },
+        "rightHand": {
+          "x": 49,
+          "y": 52
+        },
+        "grip": {
+          "x": 30,
+          "y": 37
+        }
+      }
+    },
+    {
+      "x": 80,
+      "y": 240,
+      "pivots": {
+        "root": {
+          "x": 40,
+          "y": 69
+        },
+        "leftFoot": {
+          "x": 29,
+          "y": 69
+        },
+        "rightFoot": {
+          "x": 50,
+          "y": 69
+        },
+        "leftHand": {
+          "x": 39,
+          "y": 44
+        },
+        "rightHand": {
+          "x": 43,
+          "y": 45
+        },
+        "grip": {
+          "x": 41,
+          "y": 44
+        }
+      }
+    },
+    {
+      "x": 160,
+      "y": 240,
+      "pivots": {
+        "root": {
+          "x": 40,
+          "y": 69
+        },
+        "leftFoot": {
+          "x": 23,
+          "y": 69
+        },
+        "rightFoot": {
+          "x": 44,
+          "y": 69
+        },
+        "leftHand": {
+          "x": 48,
+          "y": 48
+        },
+        "rightHand": {
+          "x": 43,
+          "y": 48
+        },
+        "grip": {
+          "x": 50,
+          "y": 48
+        }
+      }
+    },
+    {
+      "x": 240,
+      "y": 240,
+      "pivots": {
+        "root": {
+          "x": 40,
+          "y": 69
+        },
+        "leftFoot": {
+          "x": 29,
+          "y": 69
+        },
+        "rightFoot": {
+          "x": 50,
+          "y": 69
+        },
+        "leftHand": {
           "x": 36,
-          "y": 53
-        }
-      }
-    },
-    {
-      "x": 64,
-      "y": 64,
-      "pivots": {
-        "root": {
-          "x": 32,
           "y": 54
         },
-        "rear": {
-          "x": 27,
-          "y": 53
+        "rightHand": {
+          "x": 43,
+          "y": 55
         },
-        "front": {
+        "grip": {
           "x": 38,
-          "y": 53
-        }
-      }
-    },
-    {
-      "x": 128,
-      "y": 64,
-      "pivots": {
-        "root": {
-          "x": 32,
-          "y": 54
-        },
-        "rear": {
-          "x": 26,
-          "y": 54
-        },
-        "front": {
-          "x": 37,
-          "y": 53
-        }
-      }
-    },
-    {
-      "x": 192,
-      "y": 64,
-      "pivots": {
-        "root": {
-          "x": 32,
-          "y": 54
-        },
-        "rear": {
-          "x": 26,
-          "y": 54
-        },
-        "front": {
-          "x": 37,
-          "y": 53
+          "y": 56
         }
       }
     }
-  ]
+  ],
+  "palette": [
+    "040303",
+    "0d121c",
+    "0e0d0d",
+    "121111",
+    "232222",
+    "333231",
+    "393837",
+    "403f3e",
+    "5c5958",
+    "676666",
+    "7d7a79",
+    "939292",
+    "9c9998",
+    "c6c4c3",
+    "e8e7e7",
+    "f0ecf0",
+    "472a18",
+    "725543",
+    "957866",
+    "b79a88",
+    "d9bcaa",
+    "f8ddcb"
+  ],
+  "sources": {
+    "hero-walk-sheet.png": "0142225853ce25b796d990d1c93d1c0e372c2e708aef983939b11798a7aa2cc2",
+    "hero-walk-down-sheet.png": "e61c5cfa7ae1059dafb0fb323c5391b01d3393f0fbc00724493ef49270b5c070",
+    "hero-walk-up-sheet.png": "d4c8606900123c8e523ac4a23c20e0b2b8a977ae43631aebf03ee3be42266bfb",
+    "hero-slash-sheet.png": "2ede3ebaccc856f5a3564f48d885d2c3b54b4fb041d3bceb8025bc141dbcb12c"
+  },
+  "atlasDigest": "59429ab9f7da376b0089c8b4c4f4339b652e901dd8a24806daf867a0a00a4983"
 }

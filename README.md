@@ -12,8 +12,8 @@ npm run dev
 
 Use WASD or the arrow keys to move, and Space to slash. Touch devices show a
 direction pad and a Slash button. Open **Pivot view** (or add `?debug` to the
-URL) to see the front/rear boot and ground pivots in the arena and on the
-walk and slash frame strips. A short line marks the planted boot.
+URL) to see both foot pivots, both hand pivots, the sword grip and the root
+in the arena and in the frame study. A short line marks the planted foot.
 
 ## Develop
 
@@ -23,18 +23,21 @@ npm run build
 npm run preview -- --host 0.0.0.0 --port 4173
 ```
 
-The generated source sheets are `art/hero-walk-sheet.png` and
-`art/hero-slash-sheet.png`. Run `npm run assets` after changing the art or sole
-guides. The offline script separates character silhouettes by connected
-component, then uses a shared scale and ground line to render six walk and
-four slash frames on a 64×64 grid. The character is about 48 pixels tall. It
-quantizes to a 32-color palette with binary alpha and stores each frame's
-front, rear and root pivots. The build validates the pivots and checks the
-committed atlas and metadata against the generator.
+The approved V1 source sheets are in `art/hero-*-sheet.png`. To regenerate
+the atlas after changing the art or landmark guides, install Python 3 and
+Pillow 12, then run `npm run assets`. The offline script separates the
+silhouettes by connected component and samples the estimated native pixel
+grid, without averaging colors across edges. It packs three six-frame walks
+and a four-frame slash into 80×80 cells using the same scale, 22-color
+palette and binary alpha. `npm run assets -- --check` validates the committed
+atlas, source hashes and six pivots per frame without needing Python; the
+production build runs the same check.
 
-Walk frames advance with world displacement. The active boot stays on the
-same world coordinate until the next stance, without stretching or bending
-the generated pose. During a slash, the rear boot stays anchored for all
-four frames. Left-facing sprites mirror the art and its pivots together.
+The dominant input axis sets the facing. The hero keeps that direction when
+idle, and left mirrors the right-facing art and pivots. Walk frames advance
+with distance traveled, and the planted foot stays at the same world
+coordinate until the stance or directional sheet changes. Slash uses the last
+horizontal facing, anchors the left foot across all four frames, and starts
+the hit check at the current frame's sword grip.
 The renderer uses integer canvas scaling (and a cropped camera on small
 screens) to preserve the original pixels.
