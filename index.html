@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#141722" />
+    <title>Aincrad Pixel · Floor 01</title>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <div class="wordmark"><span aria-hidden="true">◈</span> AINCRAD <strong>PIXEL</strong></div>
+        <a id="view-mode" href="?debug">Rig view ↗</a>
+      </header>
+      <div class="intro">
+        <p class="eyebrow"><span></span> FIELD TRIAL / 01</p>
+        <h1>The Training Grounds</h1>
+        <p>Floor 01 · Town of Beginnings</p>
+      </div>
+      <section class="game" aria-label="Training grounds">
+        <div class="stage">
+          <canvas id="arena" width="448" height="248" aria-label="A swordsman in a walled training arena at dusk"></canvas>
+          <div class="overlay">
+            <span class="floor">▰ &nbsp; FLOOR 01</span>
+            <output id="hits" aria-live="polite">00 HITS</output>
+          </div>
+          <p id="rig-state" class="rig-state" hidden></p>
+        </div>
+        <div class="game-footer">
+          <div class="objective"><b>TRAINING DRILL</b><span>Walk up to the dummy and land a strike.</span></div>
+          <div class="keys"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Move</span><span><kbd>Space</kbd> Slash</span></div>
+        </div>
+      </section>
+      <div class="touch" aria-label="Touch controls">
+        <div class="dpad">
+          <button class="up" data-input="up" aria-label="Move up">▲</button>
+          <button class="left" data-input="left" aria-label="Move left">◀</button>
+          <button class="down" data-input="down" aria-label="Move down">▼</button>
+          <button class="right" data-input="right" aria-label="Move right">▶</button>
+        </div>
+        <button class="slash" data-input="slash" aria-label="Slash"><span aria-hidden="true">✦</span> SLASH</button>
+      </div>
+      <section id="study" class="study" hidden aria-labelledby="study-title">
+        <p class="eyebrow"><span></span> MOTION LAB / 01</p>
+        <h2 id="study-title">Six poses, one stride</h2>
+        <p>Mint marks planted feet; amber marks swing feet. Each tile samples the same rig at an equal travel distance.</p>
+        <div class="strip"><canvas id="cycle" width="768" height="128" aria-label="Six walk frames with hip, knee and ankle markers"></canvas></div>
+      </section>
+      <footer>AINCRAD SYSTEM <span>•</span> CORE PROTOTYPE</footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
