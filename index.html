@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aincrad Pixel — Floor 01: Town of Beginnings (CC0 Demo)</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="game-shell">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Top-Left: SAO Player Status HUD -->
+      <div id="hud-player" class="hud-panel">
+        <div class="player-header">
+          <span class="player-badge" id="hud-level">LV 1</span>
+          <span class="player-name" id="hud-name">Kirito</span>
+          <span class="zone-pill" id="hud-zone">Town of Beginnings</span>
+        </div>
+        <div class="hearts-row" id="hud-hearts"></div>
+        <div class="bar-row">
+          <span class="bar-label">HP</span>
+          <div class="bar-track"><div class="bar-fill hp" id="hud-hp-bar"></div></div>
+          <span class="bar-val" id="hud-hp-text">100/100</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">EXP</span>
+          <div class="bar-track"><div class="bar-fill exp" id="hud-exp-bar"></div></div>
+          <span class="bar-val" id="hud-exp-text">0/50</span>
+        </div>
+        <div class="stats-row">
+          <span class="stat-chip col">COL <b id="hud-col">120</b></span>
+          <span class="stat-chip atk">ATK <b id="hud-atk">18</b></span>
+          <span class="stat-chip pet" id="btn-toggle-pet" title="Bật/Tắt Pet đi cùng">PET: ON</span>
+        </div>
+      </div>
+
+      <!-- Top-Right: Quest Tracker + Mini-map + Quick Actions -->
+      <div id="hud-right">
+        <div id="hud-minimap-wrap" class="hud-panel">
+          <div class="panel-title">
+            <span>FLOOR 01 — AINCRAD</span>
+            <span class="online-dot">● <span id="hud-online">4</span> online</span>
+          </div>
+          <canvas id="minimap-canvas" width="176" height="120"></canvas>
+        </div>
+
+        <div id="hud-quest" class="hud-panel">
+          <div class="panel-title">NHIỆM VỤ FLOOR 01</div>
+          <ul id="quest-list"></ul>
+        </div>
+      </div>
+
+      <!-- Bottom-Center: Action Hotbar + Controls -->
+      <div id="hud-bottom">
+        <div id="interact-prompt" class="hidden">
+          <kbd>E</kbd> <span id="interact-text">Tương tác</span>
+        </div>
+
+        <!-- Fishing Mini-game Bar -->
+        <div id="fishing-ui" class="hud-panel hidden">
+          <div class="fishing-title">🎣 ĐANG CÂU CÁ — Nhấn <kbd>E</kbd> hoặc <kbd>Space</kbd> khi kim vào vùng xanh!</div>
+          <div class="fishing-track">
+            <div class="fishing-zone" id="fishing-zone"></div>
+            <div class="fishing-cursor" id="fishing-cursor"></div>
+          </div>
+        </div>
+
+        <div id="hotbar" class="hud-panel">
+          <button class="slot active" data-weapon="0" title="Phím 1: Big Sword">
+            <span class="slot-key">1</span>
+            <img src="./assets/ninja/weapon/big_sword_icon.png" alt="Sword" />
+          </button>
+          <button class="slot" data-weapon="1" title="Phím 2: Battle Axe">
+            <span class="slot-key">2</span>
+            <img src="./assets/ninja/weapon/axe_icon.png" alt="Axe" />
+          </button>
+          <button class="slot" data-weapon="2" title="Phím 3: Iron Club">
+            <span class="slot-key">3</span>
+            <img src="./assets/ninja/weapon/club_icon.png" alt="Club" />
+          </button>
+          <button class="slot" data-weapon="3" title="Phím 4: Arcane Book">
+            <span class="slot-key">4</span>
+            <img src="./assets/ninja/weapon/book_icon.png" alt="Book" />
+          </button>
+          <div class="slot-divider"></div>
+          <button class="action-btn" id="btn-potion" title="Phím H: Uống Potion hồi HP">
+            HP+ <span id="hud-potions">2</span> [H]
+          </button>
+          <button class="action-btn" id="btn-craft" title="Phím K: Chế tạo & Rèn đồ">Chế tạo [K]</button>
+          <button class="action-btn" id="btn-customize" title="Phím C: Đổi nhân vật">Nhân vật [C]</button>
+          <button class="action-btn" id="btn-music" title="Phím M: Bật/Tắt nhạc nền CC0">BGM: OFF [M]</button>
+        </div>
+
+        <div id="controls-strip">
+          <kbd>WASD</kbd> Di chuyển · <kbd>Space</kbd>/<kbd>Click</kbd> Đánh · <kbd>Shift</kbd> Lướt · <kbd>E</kbd> Nói chuyện / Trồng trọt / Câu cá · <kbd>K</kbd> Chế tạo · <kbd>C</kbd> Đổi Skin
+        </div>
+      </div>
+
+      <!-- Toast Notifications -->
+      <div id="toast-container"></div>
+
+      <!-- RPG Dialogue Box -->
+      <div id="dialogue-box" class="hud-panel hidden">
+        <div class="dialogue-speaker" id="dialogue-speaker">Klein</div>
+        <div class="dialogue-text" id="dialogue-text"></div>
+        <div class="dialogue-footer">Nhấn <kbd>E</kbd> hoặc <kbd>Space</kbd> để tiếp tục</div>
+      </div>
+
+      <!-- Crafting & Inventory Modal -->
+      <div id="craft-modal" class="modal-backdrop hidden">
+        <div class="modal-card hud-panel">
+          <div class="modal-header">
+            <h2>⚒️ Lò Rèn & Chế Tạo — Floor 01</h2>
+            <button class="close-btn" id="close-craft">✕</button>
+          </div>
+          <div class="inv-summary" id="inv-summary"></div>
+          <div class="recipe-list" id="recipe-list"></div>
+        </div>
+      </div>
+
+      <!-- Character Customizer Modal -->
+      <div id="customize-modal" class="modal-backdrop hidden">
+        <div class="modal-card hud-panel">
+          <div class="modal-header">
+            <h2>🧙 Tùy Biến Nhân Vật (CC0 Ninja Adventure)</h2>
+            <button class="close-btn" id="close-customize">✕</button>
+          </div>
+          <p class="modal-sub">Chọn ngoại hình nhân vật trực tiếp (dùng 100% sprite gốc CC0 Ninja Adventure):</p>
+          <div class="skin-grid" id="skin-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
